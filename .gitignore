@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.spec
+.env
+*.tmp
+output/
+temp/
+.vscode/
+.idea/
+*.zip
+*.exe
+test_data/output/
+.claude/

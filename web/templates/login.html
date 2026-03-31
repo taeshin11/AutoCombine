@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 — KidsClip AutoEditor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            background: #0f1019;
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-card {
+            background: #232442;
+            border-radius: 16px;
+            padding: 40px;
+            width: 380px;
+            text-align: center;
+        }
+        .login-card h1 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+        .login-card .brand {
+            color: #6c63ff;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            display: block;
+        }
+        .login-card input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #1a1b2e;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        .login-card input:focus {
+            border-color: #6c63ff;
+        }
+        .login-card input::placeholder {
+            color: #64748b;
+        }
+        .login-card button {
+            width: 100%;
+            padding: 12px;
+            background: #6c63ff;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .login-card button:hover {
+            background: #5a52e0;
+        }
+        .error {
+            color: #f87171;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+        .footer {
+            margin-top: 24px;
+            color: #64748b;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>🎬 KidsClip AutoEditor</h1>
+        <span class="brand">SPINAI</span>
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+        <form method="POST">
+            <input type="password" name="password" placeholder="비밀번호를 입력하세요" autofocus>
+            <button type="submit">로그인</button>
+        </form>
+        <div class="footer">SPINAI &copy; 2026 | spinaiceo@gmail.com</div>
+    </div>
+</body>
+</html>

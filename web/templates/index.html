@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KidsClip AutoEditor — SPINAI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0f1019;
+            --bg2: #1a1b2e;
+            --card: #232442;
+            --accent: #6c63ff;
+            --accent-h: #5a52e0;
+            --success: #4ade80;
+            --warn: #fbbf24;
+            --error: #f87171;
+            --text: #f1f5f9;
+            --text2: #94a3b8;
+            --text3: #64748b;
+            --border: #374151;
+            --radius: 12px;
+        }
+        body {
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 24px 20px 40px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .header h1 { font-size: 24px; }
+        .header .brand { color: var(--accent); font-weight: 600; }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            color: var(--text);
+        }
+
+        /* Folder input */
+        .folder-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .folder-row input {
+            flex: 1;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+        .folder-row input:focus { border-color: var(--accent); }
+        .folder-row input::placeholder { color: var(--text3); }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: white;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+        .btn-accent { background: var(--accent); }
+        .btn-accent:hover:not(:disabled) { background: var(--accent-h); }
+        .btn-sm { padding: 8px 14px; font-size: 13px; }
+        .btn-success { background: var(--success); color: #000; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text2);
+        }
+        .btn-outline:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+
+        /* File info */
+        .file-info {
+            background: var(--bg2);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--text2);
+            display: none;
+        }
+        .file-info.show { display: block; }
+        .file-info .row { margin: 3px 0; }
+
+        /* Options grid */
+        .opt-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .opt-label {
+            min-width: 75px;
+            font-size: 13px;
+            color: var(--text2);
+        }
+        .seg-btns {
+            display: flex;
+            gap: 4px;
+            flex: 1;
+        }
+        .seg-btn {
+            flex: 1;
+            padding: 7px 0;
+            background: var(--bg2);
+            border: 1px solid transparent;
+            border-radius: 6px;
+            color: var(--text2);
+            font-size: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+        .seg-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .seg-btn:hover:not(.active) { border-color: var(--text3); }
+
+        select, .input-sm {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 7px 10px;
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+        }
+        select:focus, .input-sm:focus { border-color: var(--accent); }
+
+        /* Toggle switch */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .toggle {
+            position: relative;
+            width: 42px;
+            height: 22px;
+            background: var(--border);
+            border-radius: 11px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .toggle.on { background: var(--accent); }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px; left: 3px;
+            width: 16px; height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+        .toggle.on::after { left: 23px; }
+        .toggle-label { font-size: 14px; }
+        .toggle-sub { font-size: 12px; color: var(--text3); margin-left: 4px; }
+
+        /* Collapsible */
+        .collapse { display: none; margin-top: 10px; }
+        .collapse.show { display: block; }
+
+        /* Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 120px;
+            height: 6px;
+            background: var(--bg2);
+            border-radius: 3px;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px; height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* Progress */
+        .progress-card { display: none; }
+        .progress-card.show { display: block; }
+        .progress-bar-wrap {
+            background: var(--bg2);
+            border-radius: 6px;
+            height: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 6px;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .progress-text {
+            font-size: 13px;
+            color: var(--text2);
+        }
+        .progress-phase {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Result */
+        .result-card { display: none; }
+        .result-card.show { display: block; }
+        .result-success { color: var(--success); font-size: 15px; font-weight: 600; }
+        .result-error { color: var(--error); font-size: 14px; }
+
+        /* Browser modal */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-bg.show { display: flex; }
+        .modal {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 24px;
+            width: 500px;
+            max-height: 70vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .modal-path {
+            font-size: 12px;
+            color: var(--text3);
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+        .dir-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 40vh;
+            margin-bottom: 12px;
+        }
+        .dir-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dir-item:hover { background: var(--bg2); }
+        .dir-item .icon { font-size: 16px; }
+        .modal-info {
+            font-size: 12px;
+            color: var(--text3);
+            padding: 8px 12px;
+            background: var(--bg2);
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+        .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: var(--text3);
+            font-size: 12px;
+            margin-top: 24px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>🎬 KidsClip AutoEditor</h1>
+        <span class="brand">SPINAI</span>
+    </div>
+
+    <!-- Folder Selection -->
+    <div class="card">
+        <div class="card-title">📁 서버 폴더 지정</div>
+        <div class="folder-row">
+            <input type="text" id="folderPath" placeholder="영상과 음악이 있는 서버 폴더 경로 (예: C:\Videos\project1)">
+            <button class="btn btn-outline btn-sm" onclick="openBrowser()">찾기</button>
+            <button class="btn btn-accent btn-sm" onclick="scanFolder()">스캔</button>
+        </div>
+        <div class="file-info" id="fileInfo">
+            <div class="row" id="videoInfo"></div>
+            <div class="row" id="audioInfo"></div>
+        </div>
+    </div>
+
+    <!-- Edit Options -->
+    <div class="card" id="optionsCard" style="display:none">
+        <div class="card-title">편집 옵션</div>
+        <div class="opt-row">
+            <span class="opt-label">컷 스타일</span>
+            <div class="seg-btns" data-group="cutStyle">
+                <div class="seg-btn" data-val="fast">빠른</div>
+                <div class="seg-btn active" data-val="normal">보통</div>
+                <div class="seg-btn" data-val="slow">느린</div>
+            </div>
+        </div>
+        <div class="opt-row">
+            <span class="opt-label">전환 효과</span>
+            <div class="seg-btns" data-group="transMode">
+                <div class="seg-btn active" data-val="auto">자동</div>
+                <div class="seg-btn" data-val="cuts_only">컷만</div>
+                <div class="seg-btn" data-val="dissolve_only">디졸브만</div>
+            </div>
+        </div>
+        <div class="opt-row">
+            <span class="opt-label">장면 순서</span>
+            <div class="seg-btns" data-group="sceneOrder">
+                <div class="seg-btn active" data-val="ai">AI 자동</div>
+                <div class="seg-btn" data-val="filename">파일명 순서</div>
+            </div>
+        </div>
+
+        <!-- Gemini -->
+        <div style="border-top:1px solid var(--border); margin:14px 0 10px;"></div>
+        <div class="toggle-row">
+            <div class="toggle" id="geminiToggle" onclick="toggleSwitch(this, 'geminiOpts')"></div>
+            <span class="toggle-label">Gemini AI 향상 모드</span>
+            <span class="toggle-sub">(선택사항)</span>
+        </div>
+        <div class="collapse" id="geminiOpts">
+            <div class="opt-row">
+                <input type="password" id="geminiKey" class="input-sm" style="flex:1" placeholder="Gemini API Key (AIzaSy...)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Settings -->
+    <div class="card" id="exportCard" style="display:none">
+        <div class="card-title">내보내기 설정</div>
+        <div class="opt-row">
+            <span class="opt-label">프리셋</span>
+            <select id="exportPreset" style="flex:1" onchange="onPresetChange()">
+                {% for p in presets %}
+                <option value="{{ p }}" {{ 'selected' if p == 'YouTube 1080p (권장)' }}>{{ p }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div id="exportInfo" style="font-size:12px; color:var(--text3); margin-top:4px;"></div>
+    </div>
+
+    <!-- Watermark -->
+    <div class="card" id="wmCard" style="display:none">
+        <div class="card-title">워터마크 설정</div>
+        <div class="opt-row">
+            <input type="text" id="wmPath" class="input-sm" style="flex:1" placeholder="워터마크 이미지 서버 경로 (PNG)">
+        </div>
+        <div class="opt-row">
+            <span class="opt-label">위치</span>
+            <select id="wmPos">
+                <option value="top_left">좌상단</option>
+                <option value="top_right">우상단</option>
+                <option value="bottom_left">좌하단</option>
+                <option value="bottom_right" selected>우하단</option>
+                <option value="center">중앙</option>
+            </select>
+            <span class="opt-label" style="min-width:40px">크기</span>
+            <input type="range" id="wmScale" min="3" max="30" value="10" oninput="document.getElementById('wmScaleV').textContent=this.value+'%'">
+            <span id="wmScaleV" style="font-size:12px; color:var(--text3); width:30px">10%</span>
+        </div>
+    </div>
+
+    <!-- Outro -->
+    <div class="card" id="outroCard" style="display:none">
+        <div class="card-title">엔딩 영상 <span style="font-size:12px; color:var(--text3); font-weight:400">(선택사항)</span></div>
+        <div class="opt-row">
+            <input type="text" id="outroPath" class="input-sm" style="flex:1" placeholder="엔딩 영상 서버 경로 (.mp4)">
+        </div>
+    </div>
+
+    <!-- Start Button -->
+    <button class="btn btn-accent" id="startBtn" style="width:100%; padding:14px; font-size:16px; display:none;" onclick="startRender()">
+        🚀 영상 만들기
+    </button>
+
+    <!-- Progress -->
+    <div class="card progress-card" id="progressCard">
+        <div class="progress-phase" id="progressPhase"></div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="progress-text" id="progressText"></div>
+    </div>
+
+    <!-- Result -->
+    <div class="card result-card" id="resultCard">
+        <div id="resultContent"></div>
+        <div style="margin-top:12px">
+            <button class="btn btn-success btn-sm" id="downloadBtn" onclick="downloadResult()" style="display:none">📥 다운로드</button>
+        </div>
+    </div>
+
+    <div class="footer">SPINAI © 2026 | spinaiceo@gmail.com | v1.0</div>
+</div>
+
+<!-- Folder Browser Modal -->
+<div class="modal-bg" id="browserModal">
+    <div class="modal">
+        <div class="modal-title">📁 폴더 선택</div>
+        <div class="modal-path" id="browserPath"></div>
+        <div class="modal-info" id="browserInfo"></div>
+        <div class="dir-list" id="dirList"></div>
+        <div class="modal-btns">
+            <button class="btn btn-outline btn-sm" onclick="closeBrowser()">취소</button>
+            <button class="btn btn-accent btn-sm" onclick="selectBrowserFolder()">이 폴더 선택</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentJobId = null;
+let pollInterval = null;
+let browserCurrentPath = '';
+
+// ── Segmented button logic ──
+document.querySelectorAll('.seg-btns').forEach(group => {
+    group.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            group.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+});
+
+function getSegVal(groupName) {
+    const group = document.querySelector(`[data-group="${groupName}"]`);
+    const active = group.querySelector('.active');
+    return active ? active.dataset.val : '';
+}
+
+function toggleSwitch(el, targetId) {
+    el.classList.toggle('on');
+    const target = document.getElementById(targetId);
+    target.classList.toggle('show', el.classList.contains('on'));
+}
+
+// ── Scan Folder ──
+async function scanFolder() {
+    const folder = document.getElementById('folderPath').value.trim();
+    if (!folder) return alert('폴더 경로를 입력해주세요.');
+
+    const res = await fetch('/api/scan', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({folder})
+    });
+    const data = await res.json();
+    const info = document.getElementById('fileInfo');
+
+    if (data.ok) {
+        document.getElementById('videoInfo').textContent = `🎥 영상: ${data.video_count}개 클립`;
+        const min = Math.floor(data.music_duration / 60);
+        const sec = Math.floor(data.music_duration % 60);
+        document.getElementById('audioInfo').textContent = `🎵 음악: ${data.music_name} (${min}:${sec.toString().padStart(2,'0')})`;
+        info.classList.add('show');
+        document.getElementById('optionsCard').style.display = '';
+        document.getElementById('exportCard').style.display = '';
+        document.getElementById('wmCard').style.display = '';
+        document.getElementById('outroCard').style.display = '';
+        document.getElementById('startBtn').style.display = '';
+        document.getElementById('resultCard').classList.remove('show');
+        onPresetChange();
+    } else {
+        info.classList.remove('show');
+        alert(data.error);
+    }
+}
+
+// ── Export preset info ──
+const presetInfo = {
+    "YouTube 1080p (권장)": "1080p | 30fps | H.264 | CRF 18 | .mp4",
+    "YouTube 4K": "2160p | 30fps | H.264 | CRF 16 | .mp4",
+    "YouTube 720p (경량)": "720p | 30fps | H.264 | CRF 22 | .mp4",
+    "Instagram/TikTok 1080p": "1080p | 30fps | H.264 | CRF 20 | .mp4",
+    "고화질 (최대 품질)": "원본 | 30fps | H.264 | CRF 12 | .mp4",
+    "빠른 내보내기 (저용량)": "720p | 24fps | H.264 | CRF 28 | .mp4",
+    "ProRes (편집용)": "원본 | 30fps | ProRes HQ | .mov",
+    "사용자 지정": "프리셋을 선택하세요",
+};
+
+function onPresetChange() {
+    const v = document.getElementById('exportPreset').value;
+    document.getElementById('exportInfo').textContent = presetInfo[v] || '';
+}
+
+// ── Start Render ──
+async function startRender() {
+    const folder = document.getElementById('folderPath').value.trim();
+    if (!folder) return;
+
+    const body = {
+        folder,
+        cut_style: getSegVal('cutStyle'),
+        transition_mode: getSegVal('transMode'),
+        scene_order: getSegVal('sceneOrder'),
+        export_preset: document.getElementById('exportPreset').value,
+        gemini_api_key: document.getElementById('geminiToggle').classList.contains('on')
+            ? document.getElementById('geminiKey').value : '',
+        watermark_path: document.getElementById('wmPath').value.trim(),
+        watermark_position: document.getElementById('wmPos').value,
+        watermark_scale: parseInt(document.getElementById('wmScale').value) / 100,
+        watermark_opacity: 0.7,
+        outro_video_path: document.getElementById('outroPath').value.trim(),
+    };
+
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('startBtn').textContent = '⏳ 처리 중...';
+    document.getElementById('progressCard').classList.add('show');
+    document.getElementById('resultCard').classList.remove('show');
+    document.getElementById('downloadBtn').style.display = 'none';
+
+    const res = await fetch('/api/start', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+    });
+    const data = await res.json();
+
+    if (data.ok) {
+        currentJobId = data.job_id;
+        pollInterval = setInterval(pollProgress, 800);
+    } else {
+        alert(data.error);
+        resetStartBtn();
+    }
+}
+
+async function pollProgress() {
+    if (!currentJobId) return;
+    const res = await fetch(`/api/progress/${currentJobId}`);
+    const data = await res.json();
+
+    if (!data.ok) return;
+
+    document.getElementById('progressPhase').textContent =
+        `단계 ${data.phase}/${data.total_phases}: ${data.phase_name}`;
+    document.getElementById('progressBar').style.width = data.progress + '%';
+    document.getElementById('progressText').textContent = Math.round(data.progress) + '% 완료';
+
+    if (data.status === 'done') {
+        clearInterval(pollInterval);
+        document.getElementById('progressCard').classList.remove('show');
+        document.getElementById('resultCard').classList.add('show');
+        document.getElementById('resultContent').innerHTML =
+            `<div class="result-success">✅ 완료! ${data.output_file}</div>`;
+        document.getElementById('downloadBtn').style.display = '';
+        resetStartBtn();
+    } else if (data.status === 'error') {
+        clearInterval(pollInterval);
+        document.getElementById('progressCard').classList.remove('show');
+        document.getElementById('resultCard').classList.add('show');
+        document.getElementById('resultContent').innerHTML =
+            `<div class="result-error">❌ 오류: ${data.message}</div>`;
+        resetStartBtn();
+    }
+}
+
+function resetStartBtn() {
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('startBtn').textContent = '🚀 영상 만들기';
+}
+
+function downloadResult() {
+    if (currentJobId) {
+        window.location.href = `/api/download/${currentJobId}`;
+    }
+}
+
+// ── Folder Browser ──
+async function openBrowser() {
+    const current = document.getElementById('folderPath').value.trim();
+    await browseTo(current || '');
+    document.getElementById('browserModal').classList.add('show');
+}
+
+function closeBrowser() {
+    document.getElementById('browserModal').classList.remove('show');
+}
+
+function selectBrowserFolder() {
+    document.getElementById('folderPath').value = browserCurrentPath;
+    closeBrowser();
+}
+
+async function browseTo(path) {
+    const res = await fetch('/api/browse', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({path})
+    });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error);
+
+    browserCurrentPath = data.current;
+    document.getElementById('browserPath').textContent = data.current || '드라이브 선택';
+
+    if (data.files_info) {
+        const fi = data.files_info;
+        document.getElementById('browserInfo').textContent =
+            fi.videos || fi.audio
+                ? `이 폴더: 영상 ${fi.videos}개, 음악 ${fi.audio}개`
+                : '이 폴더에 미디어 파일 없음';
+        document.getElementById('browserInfo').style.display = '';
+    } else {
+        document.getElementById('browserInfo').style.display = 'none';
+    }
+
+    const list = document.getElementById('dirList');
+    list.innerHTML = '';
+
+    // Parent directory
+    if (data.parent) {
+        const el = document.createElement('div');
+        el.className = 'dir-item';
+        el.innerHTML = '<span class="icon">⬆️</span> ..';
+        el.onclick = () => browseTo(data.parent);
+        list.appendChild(el);
+    }
+
+    // Subdirectories
+    data.dirs.forEach(dir => {
+        const el = document.createElement('div');
+        el.className = 'dir-item';
+        el.innerHTML = `<span class="icon">📁</span> ${dir}`;
+        const fullPath = data.current ? (data.current.replace(/[\\/]$/, '') + '\\' + dir) : dir;
+        el.onclick = () => browseTo(fullPath);
+        list.appendChild(el);
+    });
+}
+
+// Enter key to scan
+document.getElementById('folderPath').addEventListener('keydown', e => {
+    if (e.key === 'Enter') scanFolder();
+});
+</script>
+</body>
+</html>
